@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Red de aprendizaje | Plataforma Accesible de Eventos Laborales</title>
+  <style>
+    /* ==========================================================================
+       1. SISTEMA DE DISEÑO Y PALETA ESTRICTA 60 - 30 - 10
+       - 60% Blanco (#FFFFFF / #F8FAFC): Superficies dominantes, fondos y respiro
+       - 30% Azul (#1E3A8A / #2563EB): Estructura, cabecera, encabezados y footer
+       - 10% Naranja (#F97316 / #EA580C): Acciones críticas, foco de teclado, acentos
+       ========================================================================== */
+    :root {
+      /* 60% Blanco dominante */
+      --white-pure: #FFFFFF;
+      --white-soft: #F8FAFC;
+      --white-muted: #F1F5F9;
+      --border-subtle: #CBD5E1;
+
+      /* 30% Azul secundario estructural */
+      --blue-navy: #1E3A8A;
+      --blue-primary: #2563EB;
+      --blue-light-bg: #EFF6FF;
+      --blue-border: #BFDBFE;
+      --text-dark: #0F172A;
+      --text-slate: #334155;
+
+      /* 10% Naranja de alto contraste */
+      --orange-accent: #F97316;
+      --orange-hover: #EA580C;
+      --orange-soft-bg: #FFF7ED;
+      --orange-border: #FED7AA;
+
+      /* Estados semánticos alineados a la paleta */
+      --status-ok-bg: #EFF6FF;
+      --status-ok-text: #1E3A8A;
+      --status-no-bg: #FFF7ED;
+      --status-no-text: #C2410C;
+
+      /* Tipografía y espaciado Desktop */
+      --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      --font-scale: 1;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-float: 0 12px 28px -6px rgba(30, 58, 138, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
+      --transition-fast: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Modo Alto Contraste opcional para Perfil 3 */
+    body.high-contrast {
+      --white-pure: #FFFFFF;
+      --white-soft: #FFFFFF;
+      --white-muted: #F1F5F9;
+      --blue-navy: #0B1E59;
+      --blue-primary: #1D4ED8;
+      --orange-accent: #D9480F;
+      --border-subtle: #1E3A8A;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--white-soft); /* 60% Blanco dominante */
+      color: var(--text-dark);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       2. NAVEGACIÓN POR TECLADO Y ACCESIBILIDAD (WCAG AAA)
+       ========================================================================== */
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 24px;
+      background-color: var(--orange-accent); /* 10% Naranja */
+      color: var(--white-pure);
+      font-weight: 700;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      z-index: 1000;
+      text-decoration: none;
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.4);
+      transition: top var(--transition-fast);
+    }
+
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    /* Indicador de foco universal en Naranja 10% para navegación por teclado */
+    :focus-visible {
+      outline: 3px solid var(--orange-accent) !important;
+      outline-offset: 3px !important;
+      border-radius: 6px;
+    }
+
+    /* ==========================================================================
+       3. CABECERA DESKTOP (30% AZUL + LOGO IZQUIERDA + RUTAS DERECHA A IZQUIERDA)
+       ========================================================================== */
+    header.site-header {
+      background-color: var(--blue-navy); /* 30% Azul */
+      color: var(--white-pure);
+      border-bottom: 4px solid var(--orange-accent); /* 10% Naranja de acento */
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+    }
+
+    .header-container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 32px;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    /* Lado Izquierdo: Logo Institucional */
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: var(--white-pure);
+      flex-shrink: 0;
+    }
+
+    .brand-logo-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-subtitle {
+      font-size: 0.75rem;
+      color: var(--blue-border);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    /* Lado Derecho: Rutas en orden estricto de DERECHA a IZQUIERDA */
+    nav.primary-nav {
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-list-rtl {
+      list-style: none;
+      display: flex;
+      /* row-reverse coloca el primer elemento del DOM ("Perfil") en el extremo derecho
+         y avanza hacia la izquierda: Perfil <- Notificaciones <- Guardados <- Planificación <- Buscar eventos */
+      flex-direction: row-reverse;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--white-pure);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.94rem;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      background-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .nav-link.active-route {
+      background-color: var(--orange-accent); /* 10% Naranja */
+      color: var(--white-pure);
+      box-shadow: 0 2px 8px rgba(249, 115, 22, 0.45);
+    }
+
+    .badge-count {
+      background-color: var(--orange-accent);
+      color: var(--white-pure);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       4. BARRA DE SELECCIÓN DE PERFILES DE USUARIO (3 PANTALLAS) + TECLADO
+       ========================================================================== */
+    .profile-switcher-bar {
+      background-color: var(--white-pure); /* 60% Blanco */
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 16px 32px;
+    }
+
+    .switcher-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .switcher-label-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .switcher-tag {
+      background-color: var(--blue-light-bg);
+      color: var(--blue-navy);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--blue-border);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .profile-tabs {
+      display: flex;
+      gap: 12px;
+      background-color: var(--white-muted);
+      padding: 6px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .profile-tab-btn {
+      appearance: none;
+      border: 2px solid transparent;
+      background: transparent;
+      color: var(--blue-navy);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: all var(--transition-fast);
+    }
+
+    .profile-tab-btn:hover {
+      background-color: var(--white-pure);
+    }
+
+    .profile-tab-btn[aria-selected="true"] {
+      background-color: var(--blue-navy); /* 30% Azul */
+      color: var(--white-pure);
+      box-shadow: 0 4px 10px rgba(30, 58, 138, 0.25);
+    }
+
+    .profile-tab-btn[aria-selected="true"] .kbd-hint {
+      background-color: var(--orange-accent); /* 10% Naranja */
+      color: var(--white-pure);
+      border-color: var(--orange-accent);
+    }
+
+    .kbd-hint {
+      font-size: 0.72rem;
+      font-family: monospace;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background-color: var(--white-pure);
+      color: var(--blue-navy);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .keyboard-help-btn {
+      background-color: var(--white-pure);
+      color: var(--blue-navy);
+      border: 2px solid var(--blue-primary);
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .keyboard-help-btn:hover {
+      background-color: var(--blue-light-bg);
+    }
+
+    /* Banner desplegable de ayuda de teclado */
+    .keyboard-guide-banner {
+      max-width: 1380px;
+      margin: 14px auto 0;
+      background-color: var(--blue-light-bg);
+      border: 1px solid var(--blue-primary);
+      border-left: 5px solid var(--orange-accent);
+      border-radius: var(--radius-md);
+      padding: 12px 20px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.88rem;
+      color: var(--blue-navy);
+    }
+
+    .keyboard-guide-banner.visible {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       5. CONTENEDOR PRINCIPAL DESKTOP (60% BLANCO DOMINANTE)
+       ========================================================================== */
+    main.main-workspace {
+      flex: 1;
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px;
+    }
+
+    .screen-panel {
+      display: none;
+      animation: fadeSlideIn 220ms ease-out;
+    }
+
+    .screen-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Encabezado contextual de cada pantalla */
+    .screen-header {
+      background-color: var(--white-pure); /* 60% Blanco */
+      border: 1px solid var(--border-subtle);
+      border-left: 6px solid var(--blue-primary); /* 30% Azul */
+      border-radius: var(--radius-lg);
+      padding: 22px 28px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .screen-header h1 {
+      font-size: 1.55rem;
+      color: var(--blue-navy);
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .screen-header p {
+      color: var(--text-slate);
+      font-size: 0.98rem;
+    }
+
+    /* ==========================================================================
+       6. PANTALLA 1: PARTICIPANTES DE EVENTOS LABORALES
+       - 2 Tablas flotantes: Izquierda (Evento Guardado) + Derecha (Perfil Profesional)
+       ========================================================================== */
+    .participant-floating-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .floating-table-card {
+      background-color: var(--white-pure); /* 60% Blanco */
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-float);
+      overflow: hidden;
+      transition: transform var(--transition-fast);
+    }
+
+    .floating-card-header {
+      background-color: var(--blue-navy); /* 30% Azul */
+      color: var(--white-pure);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .floating-card-header h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sub-section-block {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .sub-section-block:last-child {
+      border-bottom: none;
+    }
+
+    .sub-section-title {
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--blue-primary);
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Tabla estructurada interna */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+
+    .data-table th {
+      background-color: var(--blue-light-bg); /* 30% Azul suave */
+      color: var(--blue-navy);
+      text-align: left;
+      padding: 11px 14px;
+      font-weight: 700;
+      border-bottom: 2px solid var(--blue-border);
+    }
+
+    .data-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--white-muted);
+      color: var(--text-dark);
+      vertical-align: middle;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Badges Check y Aspa */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+
+    .status-badge.match-yes {
+      background-color: var(--status-ok-bg);
+      color: var(--status-ok-text);
+      border: 1.5px solid var(--blue-primary);
+    }
+
+    .status-badge.match-no {
+      background-color: var(--status-no-bg);
+      color: var(--status-no-text);
+      border: 1.5px solid var(--orange-accent); /* 10% Naranja para alertas/faltantes */
+    }
+
+    .match-meter-box {
+      background-color: var(--white-soft);
+      border: 1px solid var(--blue-border);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 12px;
+      background-color: var(--white-muted);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue-primary), var(--orange-accent));
+      transition: width 300ms ease;
+    }
+
+    /* Checkboxes interactivos del perfil */
+    .skill-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+      background-color: var(--white-pure);
+      cursor: pointer;
+    }
+
+    .skill-toggle-row:hover {
+      background-color: var(--blue-light-bg);
+    }
+
+    .skill-toggle-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--orange-accent); /* 10% Naranja */
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       7. PANTALLA 2: ORGANIZADORES DE EVENTOS LABORALES (3 TABLAS)
+       ========================================================================== */
+    .organizer-three-tables {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .org-table-card {
+      background-color: var(--white-pure); /* 60% Blanco */
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-float);
+      overflow: hidden;
+    }
+
+    .org-table-header {
+      background-color: var(--blue-primary); /* 30% Azul */
+      color: var(--white-pure);
+      padding: 16px 20px;
+    }
+
+    .org-table-header.navy {
+      background-color: var(--blue-navy);
+    }
+
+    .org-table-header h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .org-table-header span {
+      font-size: 0.82rem;
+      opacity: 0.9;
+    }
+
+    .ai-rec-item {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: var(--white-pure);
+    }
+
+    .ai-rec-item:last-child {
+      border-bottom: none;
+    }
+
+    .ai-rec-title {
+      font-weight: 700;
+      color: var(--blue-navy);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ai-rec-desc {
+      font-size: 0.9rem;
+      color: var(--text-slate);
+      margin-bottom: 12px;
+    }
+
+    .kpi-attendees-banner {
+      background-color: var(--blue-light-bg);
+      border: 1px solid var(--blue-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-number {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--blue-navy);
+    }
+
+    .cap-bar-row {
+      margin-bottom: 10px;
+    }
+
+    .cap-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text-dark);
+    }
+
+    .cap-bar-bg {
+      height: 9px;
+      background-color: var(--white-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .cap-bar-fill {
+      height: 100%;
+      background-color: var(--blue-primary);
+    }
+
+    .config-field-group {
+      margin-bottom: 14px;
+    }
+
+    .config-field-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--blue-navy);
+      margin-bottom: 5px;
+    }
+
+    .config-input, .config-select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      background-color: var(--white-pure);
+      color: var(--text-dark);
+    }
+
+    /* ==========================================================================
+       8. BOTONES CTA (10% NARANJA DE ALTO CONTRASTE + 30% AZUL SECUNDARIO)
+       ========================================================================== */
+    .btn-orange {
+      background-color: var(--orange-accent); /* 10% Naranja */
+      color: var(--white-pure);
+      border: none;
+      padding: 11px 20px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+      transition: background-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .btn-orange:hover {
+      background-color: var(--orange-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-orange:disabled {
+      background-color: var(--blue-navy);
+      box-shadow: none;
+      cursor: default;
+      transform: none;
+    }
+
+    .btn-blue-outline {
+      background-color: var(--white-pure);
+      color: var(--blue-navy);
+      border: 2px solid var(--blue-navy);
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-blue-outline:hover {
+      background-color: var(--blue-light-bg);
+    }
+
+    /* ==========================================================================
+       9. PANTALLA 3: PERSONAS CON DIFICULTADES VARIAS (LENGUAJE CLARO Y GUIADO)
+       ========================================================================== */
+    .accessible-layout {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .a11y-toolbar {
+      background-color: var(--white-pure); /* 60% Blanco */
+      border: 2px solid var(--blue-primary); /* 30% Azul */
+      border-radius: var(--radius-lg);
+      padding: 16px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .a11y-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .task-selector-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .task-choice-btn {
+      background-color: var(--white-pure);
+      border: 2.5px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all var(--transition-fast);
+    }
+
+    .task-choice-btn.active {
+      border-color: var(--orange-accent); /* 10% Naranja */
+      background-color: var(--orange-soft-bg);
+      box-shadow: var(--shadow-float);
+    }
+
+    .task-choice-btn h3 {
+      font-size: 1.15rem;
+      color: var(--blue-navy);
+      margin-bottom: 6px;
+    }
+
+    .wizard-card {
+      background-color: var(--white-pure); /* 60% Blanco */
+      border: 2px solid var(--blue-navy); /* 30% Azul */
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-float);
+    }
+
+    .wizard-step-indicator {
+      display: inline-block;
+      background-color: var(--blue-navy);
+      color: var(--white-pure);
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .plain-language-box {
+      background-color: var(--blue-light-bg);
+      border-left: 6px solid var(--blue-primary);
+      padding: 18px 22px;
+      border-radius: var(--radius-md);
+      margin: 18px 0;
+      font-size: 1.08rem;
+      color: var(--text-dark);
+    }
+
+    .wizard-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* ==========================================================================
+       10. PIE DE PÁGINA (30% AZUL INSTITUCIONAL + ACENTOS 10% NARANJA)
+       ========================================================================== */
+    footer.site-footer {
+      background-color: var(--blue-navy); /* 30% Azul */
+      color: var(--white-pure);
+      border-top: 4px solid var(--orange-accent); /* 10% Naranja */
+      padding: 28px 32px;
+      margin-top: auto;
+    }
+
+    .footer-container {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      list-style: none;
+    }
+
+    .footer-links a {
+      color: var(--white-pure);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .footer-links a:hover {
+      color: var(--orange-accent);
+      text-decoration: underline;
+    }
+
+    /* Toast accesible sin alert() */
+    .live-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background-color: var(--blue-navy);
+      color: var(--white-pure);
+      border-left: 6px solid var(--orange-accent);
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      font-weight: 600;
+      z-index: 999;
+      transform: translateY(120px);
+      opacity: 0;
+      transition: all 240ms ease;
+    }
+
+    .live-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <!-- Enlace de salto rápido para usuarios de teclado -->
+  <a href="#main-content" class="skip-link">Saltar directamente al contenido principal</a>
+
+  <!-- ========================================================================
+       CABECERA PRINCIPAL:
+       - Izquierda: Logo "Red de aprendizaje"
+       - Derecha: Rutas ordenadas estrictamente de DERECHA a IZQUIERDA:
+         Perfil (extremo derecho) <- Notificaciones <- Guardados <- Planificación de eventos <- Buscar eventos
+       ======================================================================== -->
+  <header class="site-header" role="banner">
+    <div class="header-container">
+      <!-- Lado Izquierdo: Logo Institucional -->
+      <a href="#inicio" class="brand-logo" aria-label="Red de aprendizaje - Inicio">
+        <svg width="42" height="42" viewBox="0 0 42 42" fill="none" aria-hidden="true">
+          <rect width="42" height="42" rx="10" fill="#FFFFFF"/>
+          <circle cx="14" cy="15" r="5" fill="#1E3A8A"/>
+          <circle cx="28" cy="15" r="5" fill="#2563EB"/>
+          <circle cx="21" cy="28" r="5.5" fill="#F97316"/>
+          <path d="M14 15L28 15L21 28Z" stroke="#1E3A8A" stroke-width="2.4" stroke-linejoin="round"/>
+        </svg>
+        <div class="brand-logo-text">
+          <span class="brand-title">Red de aprendizaje</span>
+          <span class="brand-subtitle">Conexión Profesional Accesible</span>
+        </div>
+      </a>
+
+      <!-- Lado Derecho: Navegación ordenada de DERECHA a IZQUIERDA mediante flex-direction: row-reverse -->
+      <nav class="primary-nav" aria-label="Navegación principal del portal">
+        <ul class="nav-list-rtl">
+          <!-- 1. Extremo derecho -->
+          <li>
+            <a href="#perfil" class="nav-link active-route" data-route="Perfil">
+              <span>Perfil</span>
+            </a>
+          </li>
+          <!-- 2. Segundo desde la derecha -->
+          <li>
+            <a href="#notificaciones" class="nav-link" data-route="Notificaciones">
+              <span>Notificaciones</span>
+              <span class="badge-count" aria-label="3 notificaciones nuevas">3</span>
+            </a>
+          </li>
+          <!-- 3. Tercero desde la derecha -->
+          <li>
+            <a href="#guardados" class="nav-link" data-route="Guardados">
+              <span>Guardados</span>
+            </a>
+          </li>
+          <!-- 4. Cuarto desde la derecha -->
+          <li>
+            <a href="#planificacion" class="nav-link" data-route="Planificación de eventos">
+              <span>Planificación de eventos</span>
+            </a>
+          </li>
+          <!-- 5. Quinto desde la derecha (más cercano al logo) -->
+          <li>
+            <a href="#buscar" class="nav-link" data-route="Buscar eventos">
+              <span>Buscar eventos</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       SELECTOR DE PERFILES DE USUARIO (3 PANTALLAS) + NAVEGACIÓN POR TECLADO
+       ======================================================================== -->
+  <section class="profile-switcher-bar" aria-label="Selector de rol y navegación por teclado">
+    <div class="switcher-inner">
+      <div class="switcher-label-group">
+        <span class="switcher-tag">Vista por Perfil</span>
+        <span style="font-size: 0.9rem; color: var(--text-slate); font-weight: 600;">
+          Selecciona tu rol o usa flechas ← / →:
+        </span>
+      </div>
+
+      <!-- Pestañas accesibles (tablist) para alternar entre los 3 perfiles -->
+      <div class="profile-tabs" role="tablist" aria-label="Perfiles de usuario de Red de aprendizaje">
+        <button
+          type="button"
+          role="tab"
+          id="tab-participante"
+          aria-selected="true"
+          aria-controls="panel-participante"
+          tabindex="0"
+          class="profile-tab-btn"
+          data-target="panel-participante"
+        >
+          <span>1. Participante de eventos laborales</span>
+          <span class="kbd-hint">Alt+1</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          id="tab-organizador"
+          aria-selected="false"
+          aria-controls="panel-organizador"
+          tabindex="-1"
+          class="profile-tab-btn"
+          data-target="panel-organizador"
+        >
+          <span>2. Organizador de eventos</span>
+          <span class="kbd-hint">Alt+2</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          id="tab-accesible"
+          aria-selected="false"
+          aria-controls="panel-accesible"
+          tabindex="-1"
+          class="profile-tab-btn"
+          data-target="panel-accesible"
+        >
+          <span>3. Persona con dificultades varias</span>
+          <span class="kbd-hint">Alt+3</span>
+        </button>
+      </div>
+
+      <button type="button" id="toggle-kbd-help" class="keyboard-help-btn" aria-expanded="false" aria-controls="kbd-guide-box">
+        <span>⌨ Atajos de teclado (?)</span>
+      </button>
+    </div>
+
+    <!-- Guía desplegable de atajos de teclado -->
+    <div id="kbd-guide-box" class="keyboard-guide-banner" role="region" aria-label="Guía de navegación por teclado">
+      <div>
+        <strong>Navegación 100% por teclado activa:</strong>
+        Use <kbd class="kbd-hint">Tab</kbd> / <kbd class="kbd-hint">Shift+Tab</kbd> para desplazarse,
+        <kbd class="kbd-hint">←</kbd> <kbd class="kbd-hint">→</kbd> en las pestañas de perfil, o los atajos directos
+        <kbd class="kbd-hint">Alt + 1</kbd>, <kbd class="kbd-hint">Alt + 2</kbd> y <kbd class="kbd-hint">Alt + 3</kbd>.
+      </div>
+      <button type="button" id="close-kbd-help" class="btn-blue-outline" style="padding: 6px 12px; font-size: 0.82rem;">Cerrar</button>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       CONTENIDO PRINCIPAL: 3 PANTALLAS DE PERFILES DE USUARIO
+       ======================================================================== -->
+  <main id="main-content" class="main-workspace" tabindex="-1">
+
+    <!-- ======================================================================
+         PANTALLA 1: PARTICIPANTES DE EVENTOS LABORALES
+         - 2 Tablas flotantes:
+           Izquierda: Información del evento guardado ("Detalles evento" y "Requisitos clave" con check/aspa)
+           Derecha: "Perfil profesional"
+         ====================================================================== -->
+    <section
+      id="panel-participante"
+      class="screen-panel active"
+      role="tabpanel"
+      aria-labelledby="tab-participante"
+    >
+      <div class="screen-header">
+        <div>
+          <h1>Comparación de Perfil Profesional vs. Evento Guardado</h1>
+          <p>Evalúa al instante qué requisitos del evento laboral cumples según tu perfil profesional verificado.</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <label for="saved-event-selector" style="font-weight: 700; color: var(--blue-navy); font-size: 0.9rem;">
+            Evento guardado:
+          </label>
+          <select id="saved-event-selector" class="config-select" style="width: 280px; font-weight: 600;">
+            <option value="frontend">Feria Tech & Cloud Lima (Frontend Sr.)</option>
+            <option value="data">Encuentro Data & IA Aplicada (Analista BI)</option>
+            <option value="cloud">Cumbre DevOps & Arquitectura (Cloud Eng.)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Dos Tablas Flotantes lado a lado -->
+      <div class="participant-floating-grid">
+        <!-- TABLA FLOTANTE IZQUIERDA: Información del Evento Guardado -->
+        <article class="floating-table-card" aria-label="Tabla flotante de información del evento guardado">
+          <div class="floating-card-header">
+            <h2>
+              <span>📋</span>
+              <span>Información del Evento Guardado</span>
+            </h2>
+            <span style="background: var(--orange-accent); padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 800;">
+              Guardado
+            </span>
+          </div>
+
+          <!-- Sub-información 1: Detalles evento -->
+          <div class="sub-section-block">
+            <div class="sub-section-title">
+              <span>1. Detalles evento</span>
+              <span style="font-size: 0.8rem; color: var(--text-slate); font-weight: 600;">Ficha Oficial</span>
+            </div>
+            <table class="data-table" aria-label="Detalles del evento laboral">
+              <tbody>
+                <tr>
+                  <th scope="row" style="width: 34%;">Nombre del evento</th>
+                  <td id="ev-name" style="font-weight: 700; color: var(--blue-navy);">Feria Tech & Cloud Lima 2026</td>
+                </tr>
+                <tr>
+                  <th scope="row">Puesto objetivo</th>
+                  <td id="ev-role">Desarrollador Frontend Senior (Accesibilidad & UI)</td>
+                </tr>
+                <tr>
+                  <th scope="row">Empresa anfitriona</th>
+                  <td id="ev-company">Andes Digital Solutions S.A.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Fecha y modalidad</th>
+                  <td id="ev-date">18 de Diciembre, 2026 • Híbrido (San Isidro / Virtual)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Sub-información 2: Requisitos clave (con Check o Aspa dinámicos) -->
+          <div class="sub-section-block">
+            <div class="sub-section-title">
+              <span>2. Requisitos clave</span>
+              <span style="font-size: 0.8rem; color: var(--text-slate); font-weight: 600;">Cotejo automático</span>
+            </div>
+
+            <!-- Medidor de compatibilidad -->
+            <div class="match-meter-box" aria-live="polite">
+              <strong style="color: var(--blue-navy); font-size: 0.92rem;">Compatibilidad:</strong>
+              <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="match-progressbar">
+                <div class="progress-fill" id="match-progress-fill" style="width: 80%;"></div>
+              </div>
+              <strong id="match-percentage-text" style="color: var(--orange-hover); font-size: 1.05rem;">80% (4/5)</strong>
+            </div>
+
+            <table class="data-table" aria-label="Tabla de requisitos clave y cumplimiento">
+              <thead>
+                <tr>
+                  <th>Requisito o condición solicitada</th>
+                  <th>Condición esperada</th>
+                  <th style="text-align: center;">Estado en tu perfil</th>
+                </tr>
+              </thead>
+              <tbody id="requirements-table-body">
+                <!-- Se renderiza dinámicamente con Checks (✓) y Aspas (✕) -->
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- TABLA FLOTANTE DERECHA: Perfil Profesional -->
+        <article class="floating-table-card" aria-label="Tabla flotante de perfil profesional">
+          <div class="floating-card-header" style="background-color: var(--blue-primary);">
+            <h2>
+              <span>👤</span>
+              <span>Perfil profesional</span>
+            </h2>
+            <span style="background: var(--white-pure); color: var(--blue-navy); padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 800;">
+              Editable en vivo
+            </span>
+          </div>
+
+          <div class="sub-section-block">
+            <div class="sub-section-title">
+              <span>Datos del candidato</span>
+              <span style="color: var(--blue-navy);">ID #RA-8492</span>
+            </div>
+            <table class="data-table">
+              <tbody>
+                <tr>
+                  <th scope="row" style="width: 38%;">Nombre completo</th>
+                  <td style="font-weight: 700;">Valeria Mendoza Quispe</td>
+                </tr>
+                <tr>
+                  <th scope="row">Especialidad actual</th>
+                  <td>Ingeniera de Software & Diseño UX/UI</td>
+                </tr>
+                <tr>
+                  <th scope="row">Experiencia comprobada</th>
+                  <td>4 años en desarrollo web empresarial</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="sub-section-block">
+            <div class="sub-section-title">
+              <span>Competencias y credenciales activas</span>
+            </div>
+            <p style="font-size: 0.86rem; color: var(--text-slate); margin-bottom: 12px;">
+              Marca o desmarca tus credenciales para simular en tiempo real los <strong>checks (✓)</strong> y <strong>aspas (✕)</strong> en la tabla del evento:
+            </p>
+
+            <div id="profile-skills-checklist" role="group" aria-label="Lista de competencias del perfil profesional">
+              <!-- Checkboxes renderizados dinámicamente -->
+            </div>
+
+            <div style="margin-top: 18px; display: flex; justify-content: flex-end;">
+              <button type="button" id="btn-postular-evento" class="btn-orange">
+                <span>Postular con este perfil comparado</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PANTALLA 2: ORGANIZADORES DE EVENTOS LABORALES
+         - Dividida en 3 tablas:
+           1. Recomendación de la IA que asiste al organizador
+           2. Información de asistentes confirmados ("Número de asistentes", "Perfil de cada uno", "Resumen de capacidades y formación")
+           3. Información y ajustes de eventos ("Lugar del evento", "Tecnologías a conocer", "Actividades a realizar")
+         ====================================================================== -->
+    <section
+      id="panel-organizador"
+      class="screen-panel"
+      role="tabpanel"
+      aria-labelledby="tab-organizador"
+    >
+      <div class="screen-header">
+        <div>
+          <h1>Guía Asistida para la Configuración del Evento</h1>
+          <p>Optimiza la logística, analiza el perfil de los inscritos y aplica sugerencias inteligentes de IA en un solo panel.</p>
+        </div>
+        <button type="button" id="btn-publish-event" class="btn-orange">
+          <span>Guardar y publicar ajustes del evento</span>
+        </button>
+      </div>
+
+      <div class="organizer-three-tables">
+        <!-- TABLA 1: Recomendación de la IA -->
+        <article class="org-table-card" aria-label="Tabla 1: Recomendaciones de la IA">
+          <div class="org-table-header navy">
+            <h2>1. Recomendación de la IA</h2>
+            <span>Asistente inteligente de configuración</span>
+          </div>
+
+          <div class="ai-rec-item">
+            <div class="ai-rec-title">
+              <span style="color: var(--orange-accent);">✦</span>
+              <span>Ajuste de Sala y Capacidad</span>
+            </div>
+            <p class="ai-rec-desc">
+              El 78% de los asistentes confirmados reside en Lima Metropolitana. Se recomienda cambiar a <strong>Auditorio Principal Torre Azul (Cap. 180)</strong> para evitar lista de espera.
+            </p>
+            <button type="button" class="btn-orange apply-ai-btn" data-target="lugar" data-value="Auditorio Principal Torre Azul - Piso 4 (Capacidad: 180)">
+              Aplicar recomendación en Tabla 3
+            </button>
+          </div>
+
+          <div class="ai-rec-item">
+            <div class="ai-rec-title">
+              <span style="color: var(--orange-accent);">✦</span>
+              <span>Stack Tecnológico Prioritario</span>
+            </div>
+            <p class="ai-rec-desc">
+              64% de inscritos buscan actualizarse en IA aplicada y estándares de accesibilidad. Sugerimos incluir <strong>TypeScript, React 19 y Auditoría WCAG</strong>.
+            </p>
+            <button type="button" class="btn-orange apply-ai-btn" data-target="tecnologias" data-value="TypeScript, React 19, Cloud Serverless y Auditoría WCAG">
+              Aplicar recomendación en Tabla 3
+            </button>
+          </div>
+
+          <div class="ai-rec-item">
+            <div class="ai-rec-title">
+              <span style="color: var(--orange-accent);">✦</span>
+              <span>Dinámica de Alto Impacto</span>
+            </div>
+            <p class="ai-rec-desc">
+              Para maximizar contrataciones, añade <strong>Rondas de Entrevista Rápida (15 min) + Taller Práctico en vivo</strong> al cronograma.
+            </p>
+            <button type="button" class="btn-orange apply-ai-btn" data-target="actividades" data-value="Keynote inicial, Taller práctico en vivo y Rondas de entrevista rápida (15 min)">
+              Aplicar recomendación en Tabla 3
+            </button>
+          </div>
+        </article>
+
+        <!-- TABLA 2: Información de los Asistentes Confirmados -->
+        <article class="org-table-card" aria-label="Tabla 2: Información de los asistentes confirmados">
+          <div class="org-table-header">
+            <h2>2. Asistentes Confirmados</h2>
+            <span>Métricas, perfiles y resumen formativo</span>
+          </div>
+
+          <!-- Subsección A: Número de asistentes -->
+          <div class="sub-section-block">
+            <div class="sub-section-title">
+              <span>A. Número de asistentes</span>
+              <span style="color: var(--orange-hover);">95% Aforo</span>
+            </div>
+            <div class="kpi-attendees-banner">
+              <div>
+                <div class="kpi-number">142 / 150</div>
+                <div style="font-size: 0.84rem; color: var(--text-slate); font-weight: 600;">
+                  Participantes con asistencia confirmada
+                </div>
+              </div>
+              <span class="status-badge match-yes">+18 hoy</span>
+            </div>
+          </div>
+
+          <!-- Subsección B: Perfil de cada uno -->
+          <div class="sub-section-block">
+            <div class="sub-section-title">
+              <span>B. Perfil de cada uno (Muestra reciente)</span>
+            </div>
+            <table class="data-table" aria-label="Listado de perfiles de asistentes">
+              <thead>
+                <tr>
+                  <th>Asistente</th>
+                  <th>Rol Principal</th>
+                  <th>Nivel</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-weight: 700;">Carlos Huamán</td>
+                  <td>Desarrollador Fullstack</td>
+                  <td>Senior (5a)</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 700;">Lucía Paredes</td>
+                  <td>Diseñadora UX/UI</td>
+                  <td>Semi-Sr (3a)</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 700;">Jorge Salazar</td>
+                  <td>Ingeniero Cloud & Datos</td>
+                  <td>Junior (1a)</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 700;">Elena Ríos</td>
+                  <td>Product Manager Tech</td>
+                  <td>Lead (7a)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Subsección C: Resumen de capacidades y formación -->
+          <div class="sub-section-block">
+            <div class="sub-section-title">
+              <span>C. Resumen de capacidades y formación</span>
+            </div>
+            <div class="cap-bar-row">
+              <div class="cap-bar-label">
+                <span>Desarrollo Web & Cloud (Ing. Sistemas / Software)</span>
+                <span>68%</span>
+              </div>
+              <div class="cap-bar-bg"><div class="cap-bar-fill" style="width: 68%;"></div></div>
+            </div>
+            <div class="cap-bar-row">
+              <div class="cap-bar-label">
+                <span>Diseño UX/UI & Accesibilidad Digital</span>
+                <span>22%</span>
+              </div>
+              <div class="cap-bar-bg"><div class="cap-bar-fill" style="width: 22%;"></div></div>
+            </div>
+            <div class="cap-bar-row" style="margin-bottom: 0;">
+              <div class="cap-bar-label">
+                <span>Ciencia de Datos & Gestión Ágil (Posgrado / Cert.)</span>
+                <span>10%</span>
+              </div>
+              <div class="cap-bar-bg"><div class="cap-bar-fill" style="width: 10%; background-color: var(--orange-accent);"></div></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- TABLA 3: Información y Ajustes del Evento -->
+        <article class="org-table-card" aria-label="Tabla 3: Información y ajustes del evento">
+          <div class="org-table-header navy">
+            <h2>3. Información y Ajustes de Evento</h2>
+            <span>Configuración operativa en tiempo real</span>
+          </div>
+
+          <div class="sub-section-block">
+            <table class="data-table" aria-label="Tabla de configuración del evento">
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="config-field-group" style="margin-bottom: 0;">
+                      <label for="input-lugar">📍 Lugar del evento</label>
+                      <input
+                        type="text"
+                        id="input-lugar"
+                        class="config-input"
+                        value="Sala Ejecutiva Centro Empresarial (Capacidad: 150)"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="config-field-group" style="margin-bottom: 0;">
+                      <label for="input-tecnologias">💻 Tecnologías a conocer</label>
+                      <input
+                        type="text"
+                        id="input-tecnologias"
+                        class="config-input"
+                        value="HTML5 Semántico, JavaScript Moderno y Cloud Básico"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="config-field-group" style="margin-bottom: 0;">
+                      <label for="input-actividades">🗓 Actividades a realizar</label>
+                      <textarea
+                        id="input-actividades"
+                        class="config-input"
+                        rows="3"
+                        style="resize: vertical;"
+                      >Charla de bienvenida, panel de empresas y networking abierto.</textarea>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div style="margin-top: 16px; background: var(--orange-soft-bg); border: 1px solid var(--orange-border); padding: 12px; border-radius: 8px; font-size: 0.85rem; color: var(--text-dark);">
+              <strong style="color: var(--orange-hover);">Sugerencia:</strong> Puedes editar los campos directamente o presionar los botones naranjas en la <strong>Tabla 1</strong> para autocompletar con la IA.
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PANTALLA 3: PERSONAS CON DIFICULTADES VARIAS
+         - Asistente guiado paso a paso con lenguaje claro y fácil de entender
+         - Funciones: Registro guiado y lectura simplificada de requerimientos
+         ====================================================================== -->
+    <section
+      id="panel-accesible"
+      class="screen-panel"
+      role="tabpanel"
+      aria-labelledby="tab-accesible"
+    >
+      <div class="accessible-layout">
+        <div class="screen-header" style="border-left-color: var(--orange-accent);">
+          <div>
+            <h1>Asistente de Ayuda Paso a Paso</h1>
+            <p>Te acompañamos con palabras sencillas, sin términos complicados y un paso a la vez.</p>
+          </div>
+        </div>
+
+        <!-- Barra de ajustes visuales y lectura clara -->
+        <div class="a11y-toolbar" role="region" aria-label="Herramientas de comodidad visual y lectura">
+          <div style="font-weight: 800; color: var(--blue-navy);">
+            Ajustes rápidos para leer mejor:
+          </div>
+          <div class="a11y-controls">
+            <button type="button" id="btn-font-normal" class="btn-blue-outline">Texto Normal</button>
+            <button type="button" id="btn-font-large" class="btn-blue-outline">Texto Grande (+)</button>
+            <button type="button" id="btn-toggle-contrast" class="btn-blue-outline">Alto Contraste</button>
+            <button type="button" id="btn-read-aloud" class="btn-orange">🔊 Escuchar este paso</button>
+          </div>
+        </div>
+
+        <!-- Elección de tarea guiada -->
+        <div class="task-selector-cards" role="group" aria-label="Elige qué quieres hacer hoy">
+          <button type="button" class="task-choice-btn active" id="choose-task-register" data-task="register">
+            <h3>Tarea 1: Registrarme en un evento</h3>
+            <p style="color: var(--text-slate); font-size: 0.95rem;">
+              Te pediremos solo 3 datos fáciles para guardar tu lugar.
+            </p>
+          </button>
+
+          <button type="button" class="task-choice-btn" id="choose-task-requirements" data-task="requirements">
+            <h3>Tarea 2: Entender los requisitos del puesto</h3>
+            <p style="color: var(--text-slate); font-size: 0.95rem;">
+              Traducimos palabras técnicas a lenguaje claro y cotidiano.
+            </p>
+          </button>
+        </div>
+
+        <!-- Tarjeta Única de Paso Guiado -->
+        <article class="wizard-card" aria-live="polite">
+          <span class="wizard-step-indicator" id="wizard-step-badge">Paso 1 de 3</span>
+          <h2 id="wizard-title" style="font-size: 1.45rem; color: var(--blue-navy); margin-bottom: 10px;">
+            Escribe tu nombre para saber cómo llamarte
+          </h2>
+
+          <div class="plain-language-box" id="wizard-plain-explanation">
+            <strong>En palabras simples:</strong> Solo necesitamos tu nombre y apellido. No necesitas subir ningún documento largo ahora mismo.
+          </div>
+
+          <div id="wizard-interactive-area" style="margin-top: 20px;">
+            <!-- Contenido dinámico del paso actual -->
+          </div>
+
+          <div class="wizard-actions">
+            <button type="button" id="wizard-prev-btn" class="btn-blue-outline" disabled>
+              ← Paso anterior
+            </button>
+            <button type="button" id="wizard-next-btn" class="btn-orange" style="padding: 14px 28px; font-size: 1.05rem;">
+              Continuar al siguiente paso →
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       PIE DE PÁGINA (30% AZUL INSTITUCIONAL + ACENTOS 10% NARANJA)
+       ======================================================================== -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-container">
+      <div>
+        <strong style="font-size: 1.05rem;">Red de aprendizaje</strong>
+        <p style="font-size: 0.85rem; color: var(--blue-border); margin-top: 4px;">
+          Plataforma inclusiva de eventos laborales y desarrollo profesional • Diseño 60-30-10 Accesible
+        </p>
+      </div>
+
+      <ul class="footer-links">
+        <li><a href="#accesibilidad" id="footer-kbd-trigger">Guía de teclado</a></li>
+        <li><a href="#lenguaje-claro" id="footer-easy-trigger">Modo lectura fácil</a></li>
+        <li><a href="#privacidad">Privacidad de datos</a></li>
+        <li><a href="#soporte">Ayuda personalizada</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- Notificación accesible en pantalla (reemplaza cualquier uso de alert) -->
+  <div id="live-toast" class="live-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       LÓGICA INTERACTIVA DE "RED DE APRENDIZAJE"
+       ========================================================================== */
+    (function () {
+      // Utilidad para notificaciones no intrusivas
+      const toastEl = document.getElementById('live-toast');
+      let toastTimer = null;
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 3400);
+      }
+
+      /* ------------------------------------------------------------------------
+         1. NAVEGACIÓN DE CABECERA (Derecha a Izquierda) Y PESTAÑAS DE PERFIL
+         ------------------------------------------------------------------------ */
+      const navLinks = document.querySelectorAll('.nav-link');
+      navLinks.forEach((link) => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          navLinks.forEach((item) => item.classList.remove('active-route'));
+          link.classList.add('active-route');
+          showToast(`Sección activa en cabecera: ${link.dataset.route}`);
+        });
+      });
+
+      const tabButtons = Array.from(document.querySelectorAll('.profile-tab-btn'));
+      const screenPanels = Array.from(document.querySelectorAll('.screen-panel'));
+
+      function activateProfileTab(index) {
+        if (index < 0 || index >= tabButtons.length) return;
+        tabButtons.forEach((btn, i) => {
+          const isSelected = i === index;
+          btn.setAttribute('aria-selected', String(isSelected));
+          btn.tabIndex = isSelected ? 0 : -1;
+          if (isSelected) btn.focus();
+        });
+
+        const targetId = tabButtons[index].dataset.target;
+        screenPanels.forEach((panel) => {
+          panel.classList.toggle('active', panel.id === targetId);
+        });
+      }
+
+      tabButtons.forEach((btn, index) => {
+        btn.addEventListener('click', () => activateProfileTab(index));
+
+        // Navegación por flechas de teclado en el tablist
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            activateProfileTab((index + 1) % tabButtons.length);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            activateProfileTab((index - 1 + tabButtons.length) % tabButtons.length);
+          }
+        });
+      });
+
+      // Ayuda de atajos de teclado
+      const kbdGuideBox = document.getElementById('kbd-guide-box');
+      const toggleKbdBtn = document.getElementById('toggle-kbd-help');
+      const closeKbdBtn = document.getElementById('close-kbd-help');
+
+      function toggleKbdGuide(forceState) {
+        const isVisible = typeof forceState === 'boolean'
+          ? forceState
+          : !kbdGuideBox.classList.contains('visible');
+        kbdGuideBox.classList.toggle('visible', isVisible);
+        toggleKbdBtn.setAttribute('aria-expanded', String(isVisible));
+      }
+
+      toggleKbdBtn.addEventListener('click', () => toggleKbdGuide());
+      closeKbdBtn.addEventListener('click', () => toggleKbdGuide(false));
+      document.getElementById('footer-kbd-trigger').addEventListener('click', (e) => {
+        e.preventDefault();
+        toggleKbdGuide(true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Atajos globales Alt+1, Alt+2, Alt+3 y tecla '?'
+      document.addEventListener('keydown', (e) => {
+        if (e.altKey && e.key === '1') {
+          e.preventDefault();
+          activateProfileTab(0);
+          showToast('Vista activa: Participante de eventos laborales');
+        } else if (e.altKey && e.key === '2') {
+          e.preventDefault();
+          activateProfileTab(1);
+          showToast('Vista activa: Organizador de eventos');
+        } else if (e.altKey && e.key === '3') {
+          e.preventDefault();
+          activateProfileTab(2);
+          showToast('Vista activa: Persona con dificultades varias');
+        } else if (e.key === '?' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+          e.preventDefault();
+          toggleKbdGuide();
+        }
+      });
+
+      /* ------------------------------------------------------------------------
+         2. PANTALLA 1: COMPARACIÓN DE PERFIL PROFESIONAL VS EVENTO GUARDADO
+         ------------------------------------------------------------------------ */
+      const userSkills = [
+        { id: 'react', label: 'Desarrollo Frontend Moderno (HTML5, CSS3, React/TS)', checked: true },
+        { id: 'wcag', label: 'Accesibilidad Web y Diseño UX/UI (WCAG 2.2)', checked: true },
+        { id: 'english', label: 'Inglés Técnico Intermedio-Avanzado (B2)', checked: true },
+        { id: 'exp3', label: 'Experiencia laboral mínima de 3 años en proyectos tech', checked: true },
+        { id: 'aws', label: 'Certificación Cloud AWS / Kubernetes en Producción', checked: false },
+        { id: 'sql', label: 'Análisis de Datos con SQL y PowerBI', checked: false }
+      ];
+
+      const eventsCatalog = {
+        frontend: {
+          name: 'Feria Tech & Cloud Lima 2026',
+          role: 'Desarrollador Frontend Senior (Accesibilidad & UI)',
+          company: 'Andes Digital Solutions S.A.',
+          date: '18 de Diciembre, 2026 • Híbrido (San Isidro / Virtual)',
+          requirements: [
+            { skillId: 'react', name: 'Dominio de HTML5, CSS3 y Frameworks Frontend', expected: 'Nivel Avanzado' },
+            { skillId: 'wcag', name: 'Conocimiento en Accesibilidad Web (WCAG)', expected: 'Obligatorio' },
+            { skillId: 'exp3', name: 'Experiencia profesional en desarrollo web', expected: 'Mínimo 3 años' },
+            { skillId: 'english', name: 'Lectura y comunicación en Inglés Técnico', expected: 'Nivel B2' },
+            { skillId: 'aws', name: 'Despliegue en nube AWS / Contenedores', expected: 'Deseable' }
+          ]
+        },
+        data: {
+          name: 'Encuentro Data & IA Aplicada 2026',
+          role: 'Analista de Inteligencia de Negocios & Visualización',
+          company: 'Pacífico FinTech Perú',
+          date: '22 de Diciembre, 2026 • Presencial (Miraflores)',
+          requirements: [
+            { skillId: 'sql', name: 'Modelado de datos en SQL y tableros BI', expected: 'Obligatorio' },
+            { skillId: 'exp3', name: 'Experiencia en análisis de métricas digitales', expected: 'Mínimo 3 años' },
+            { skillId: 'english', name: 'Documentación técnica en Inglés', expected: 'Nivel B2' },
+            { skillId: 'wcag', name: 'Visualización accesible de reportes', expected: 'Valorado' }
+          ]
+        },
+        cloud: {
+          name: 'Cumbre DevOps & Arquitectura Cloud',
+          role: 'Ingeniero de Plataforma Cloud & Automatización',
+          company: 'NubeSur Infraestructura',
+          date: '10 de Enero, 2027 • Virtual en Vivo',
+          requirements: [
+            { skillId: 'aws', name: 'Certificación AWS / Orquestación Kubernetes', expected: 'Obligatorio' },
+            { skillId: 'exp3', name: 'Experiencia en entornos de producción', expected: 'Mínimo 3 años' },
+            { skillId: 'english', name: 'Inglés técnico fluido', expected: 'Nivel B2' },
+            { skillId: 'react', name: 'Automatización de portales internos', expected: 'Deseable' }
+          ]
+        }
+      };
+
+      const eventSelector = document.getElementById('saved-event-selector');
+      const reqTableBody = document.getElementById('requirements-table-body');
+      const skillsChecklistContainer = document.getElementById('profile-skills-checklist');
+
+      function renderSkillsChecklist() {
+        skillsChecklistContainer.innerHTML = '';
+        userSkills.forEach((skill) => {
+          const label = document.createElement('label');
+          label.className = 'skill-toggle-row';
+          label.innerHTML = `
+            <span style="font-weight: 600; font-size: 0.9rem; color: var(--text-dark); padding-right: 12px;">
+              ${skill.label}
+            </span>
+            <input type="checkbox" ${skill.checked ? 'checked' : ''} data-skill-id="${skill.id}" />
+          `;
+          const checkbox = label.querySelector('input');
+          checkbox.addEventListener('change', (e) => {
+            skill.checked = e.target.checked;
+            renderEventComparison();
+          });
+          skillsChecklistContainer.appendChild(label);
+        });
+      }
+
+      function renderEventComparison() {
+        const selectedKey = eventSelector.value;
+        const ev = eventsCatalog[selectedKey];
+
+        document.getElementById('ev-name').textContent = ev.name;
+        document.getElementById('ev-role').textContent = ev.role;
+        document.getElementById('ev-company').textContent = ev.company;
+        document.getElementById('ev-date').textContent = ev.date;
+
+        reqTableBody.innerHTML = '';
+        let matchedCount = 0;
+
+        ev.requirements.forEach((req) => {
+          const userHasSkill = userSkills.find((s) => s.id === req.skillId)?.checked || false;
+          if (userHasSkill) matchedCount++;
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td style="font-weight: 600;">${req.name}</td>
+            <td style="color: var(--text-slate);">${req.expected}</td>
+            <td style="text-align: center;">
+              ${
+                userHasSkill
+                  ? '<span class="status-badge match-yes" aria-label="Requisito cumplido">✓ Cumple</span>'
+                  : '<span class="status-badge match-no" aria-label="Requisito no cumplido">✕ No cumple</span>'
+              }
+            </td>
+          `;
+          reqTableBody.appendChild(tr);
+        });
+
+        const pct = Math.round((matchedCount / ev.requirements.length) * 100);
+        document.getElementById('match-progress-fill').style.width = `${pct}%`;
+        document.getElementById('match-percentage-text').textContent = `${pct}% (${matchedCount}/${ev.requirements.length})`;
+        document.getElementById('match-progressbar').setAttribute('aria-valuenow', String(pct));
+      }
+
+      eventSelector.addEventListener('change', renderEventComparison);
+      document.getElementById('btn-postular-evento').addEventListener('click', () => {
+        showToast('¡Postulación enviada! Tu perfil comparado fue compartido con el organizador.');
+      });
+
+      renderSkillsChecklist();
+      renderEventComparison();
+
+      /* ------------------------------------------------------------------------
+         3. PANTALLA 2: ORGANIZADORES DE EVENTOS (IA -> TABLA 3)
+         ------------------------------------------------------------------------ */
+      const applyAiButtons = document.querySelectorAll('.apply-ai-btn');
+      applyAiButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.target;
+          const val = btn.dataset.value;
+          const inputEl = document.getElementById(`input-${target}`);
+          if (inputEl) {
+            inputEl.value = val;
+            inputEl.focus();
+            btn.textContent = '✓ Recomendación aplicada';
+            btn.disabled = true;
+            showToast(`Ajuste "${target}" actualizado con la recomendación de la IA.`);
+          }
+        });
+      });
+
+      document.getElementById('btn-publish-event').addEventListener('click', () => {
+        showToast('Configuración del evento guardada y notificada a los 142 asistentes.');
+      });
+
+      /* ------------------------------------------------------------------------
+         4. PANTALLA 3: ASISTENTE GUIADO EN LENGUAJE CLARO
+         ------------------------------------------------------------------------ */
+      let currentTask = 'register';
+      let currentStep = 0;
+      const savedEasyData = { fullName: '', modality: 'Desde mi casa (por internet)' };
+
+      const wizardFlows = {
+        register: [
+          {
+            badge: 'Paso 1 de 3 • Registro sencillo',
+            title: 'Escribe tu nombre completo',
+            explanation: '<strong>En palabras simples:</strong> Queremos saber cómo saludarte el día del evento. Escribe tu nombre en el recuadro de abajo.',
+            render: () => `
+              <label for="easy-name-input" style="display:block; font-weight:800; font-size:1.05rem; color:var(--blue-navy); margin-bottom:8px;">
+                Tu nombre y apellido:
+              </label>
+              <input type="text" id="easy-name-input" class="config-input" style="font-size:1.1rem; padding:14px;"
+                placeholder="Ejemplo: Juan Pérez" value="${savedEasyData.fullName}" />
+            `,
+            onNext: () => {
+              const val = document.getElementById('easy-name-input')?.value.trim();
+              if (!val) {
+                showToast('Por favor escribe tu nombre antes de continuar.');
+                return false;
+              }
+              savedEasyData.fullName = val;
+              return true;
+            }
+          },
+          {
+            badge: 'Paso 2 de 3 • Forma de participar',
+            title: '¿Cómo prefieres asistir al evento?',
+            explanation: '<strong>En palabras simples:</strong> Puedes venir en persona o conectarte desde tu computadora o celular sin salir de casa.',
+            render: () => `
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <label class="skill-toggle-row" style="padding:16px;">
+                  <span style="font-size:1.05rem; font-weight:700;">🏠 Desde mi casa (por internet con videollamada)</span>
+                  <input type="radio" name="easy-mod" value="Desde mi casa (por internet)" ${savedEasyData.modality.includes('casa') ? 'checked' : ''} />
+                </label>
+                <label class="skill-toggle-row" style="padding:16px;">
+                  <span style="font-size:1.05rem; font-weight:700;">🏢 En persona (con apoyo de guía en la entrada)</span>
+                  <input type="radio" name="easy-mod" value="En persona con guía" ${savedEasyData.modality.includes('persona') ? 'checked' : ''} />
+                </label>
+              </div>
+            `,
+            onNext: () => {
+              const checked = document.querySelector('input[name="easy-mod"]:checked');
+              if (checked) savedEasyData.modality = checked.value;
+              return true;
+            }
+          },
+          {
+            badge: 'Paso 3 de 3 • ¡Todo listo!',
+            title: 'Revisa y confirma tu inscripción',
+            explanation: '<strong>En palabras simples:</strong> Ya tenemos todo lo necesario. Presiona el botón naranja para guardar tu lugar.',
+            render: () => `
+              <div style="background:var(--white-soft); border:2px solid var(--blue-border); border-radius:10px; padding:18px; font-size:1.05rem;">
+                <p style="margin-bottom:8px;"><strong>Participante:</strong> ${savedEasyData.fullName || 'Invitado'}</p>
+                <p><strong>Cómo asistirás:</strong> ${savedEasyData.modality}</p>
+              </div>
+            `,
+            onNext: () => {
+              showToast(`¡Felicidades ${savedEasyData.fullName}! Tu inscripción quedó guardada con éxito.`);
+              return false;
+            }
+          }
+        ],
+        requirements: [
+          {
+            badge: 'Lectura Fácil • Punto 1 de 3',
+            title: '¿Qué significa "Desarrollo Frontend Accesible"?',
+            explanation: '<strong>En palabras simples:</strong> Significa crear páginas web claras, con letras fáciles de leer y botones grandes que todas las personas puedan usar sin dificultad.',
+            render: () => `
+              <div style="background:var(--orange-soft-bg); border:1px solid var(--orange-border); padding:16px; border-radius:10px; font-size:1.02rem;">
+                <strong>¿Necesitas saber programar todo?</strong> No. En este evento te enseñaremos paso a paso desde cero.
+              </div>
+            `,
+            onNext: () => true
+          },
+          {
+            badge: 'Lectura Fácil • Punto 2 de 3',
+            title: '¿Qué significa "Modalidad Híbrida"?',
+            explanation: '<strong>En palabras simples:</strong> Quiere decir que tú eliges. Puedes ir al local del evento o verlo tranquilo desde tu casa por internet.',
+            render: () => `
+              <div style="background:var(--blue-light-bg); border:1px solid var(--blue-border); padding:16px; border-radius:10px; font-size:1.02rem;">
+                <strong>Apoyo incluido:</strong> Habrá subtítulos en vivo y un asistente disponible si tienes dudas.
+              </div>
+            `,
+            onNext: () => true
+          },
+          {
+            badge: 'Lectura Fácil • Punto 3 de 3',
+            title: '¿Qué debes llevar el día del evento?',
+            explanation: '<strong>En palabras simples:</strong> Solo necesitas ganas de aprender y tu documento de identidad. Si te conectas por internet, te enviaremos un enlace único muy fácil de abrir.',
+            render: () => `
+              <div style="background:var(--white-soft); border:2px solid var(--blue-primary); padding:16px; border-radius:10px; font-size:1.02rem;">
+                ✓ No necesitas imprimir papeles.<br/>
+                ✓ Puedes pedir pausas en cualquier momento.
+              </div>
+            `,
+            onNext: () => {
+              showToast('Has terminado la lectura guiada. ¿Deseas pasar al registro?');
+              return false;
+            }
+          }
+        ]
+      };
+
+      const wizardStepBadge = document.getElementById('wizard-step-badge');
+      const wizardTitle = document.getElementById('wizard-title');
+      const wizardExplanation = document.getElementById('wizard-plain-explanation');
+      const wizardInteractive = document.getElementById('wizard-interactive-area');
+      const wizardPrevBtn = document.getElementById('wizard-prev-btn');
+      const wizardNextBtn = document.getElementById('wizard-next-btn');
+
+      function renderWizard() {
+        const steps = wizardFlows[currentTask];
+        const stepObj = steps[currentStep];
+
+        wizardStepBadge.textContent = stepObj.badge;
+        wizardTitle.textContent = stepObj.title;
+        wizardExplanation.innerHTML = stepObj.explanation;
+        wizardInteractive.innerHTML = stepObj.render();
+
+        wizardPrevBtn.disabled = currentStep === 0;
+        wizardNextBtn.textContent = currentStep === steps.length - 1
+          ? (currentTask === 'register' ? 'Confirmar mi registro ✓' : 'Finalizar lectura ✓')
+          : 'Continuar al siguiente paso →';
+      }
+
+      wizardPrevBtn.addEventListener('click', () => {
+        if (currentStep > 0) {
+          currentStep--;
+          renderWizard();
+        }
+      });
+
+      wizardNextBtn.addEventListener('click', () => {
+        const steps = wizardFlows[currentTask];
+        const canAdvance = steps[currentStep].onNext();
+        if (canAdvance && currentStep < steps.length - 1) {
+          currentStep++;
+          renderWizard();
+        }
+      });
+
+      document.querySelectorAll('.task-choice-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.task-choice-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentTask = btn.dataset.task;
+          currentStep = 0;
+          renderWizard();
+        });
+      });
+
+      // Controles de accesibilidad visual (Tamaño de texto, Alto contraste y Lectura)
+      document.getElementById('btn-font-normal').addEventListener('click', () => {
+        document.documentElement.style.setProperty('--font-scale', '1');
+        showToast('Tamaño de letra estándar activado.');
+      });
+
+      document.getElementById('btn-font-large').addEventListener('click', () => {
+        document.documentElement.style.setProperty('--font-scale', '1.16');
+        showToast('Tamaño de letra grande activado para lectura cómoda.');
+      });
+
+      document.getElementById('btn-toggle-contrast').addEventListener('click', () => {
+        document.body.classList.toggle('high-contrast');
+        showToast('Modo de contraste visual actualizado.');
+      });
+
+      document.getElementById('btn-read-aloud').addEventListener('click', () => {
+        const textToRead = `${wizardTitle.textContent}. ${wizardExplanation.textContent}`;
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(textToRead);
+          utterance.lang = 'es-ES';
+          utterance.rate = 0.95;
+          window.speechSynthesis.speak(utterance);
+          showToast('Leyendo en voz alta el paso actual...');
+        } else {
+          showToast('Lectura guiada resaltada en pantalla.');
+        }
+      });
+
+      document.getElementById('footer-easy-trigger').addEventListener('click', (e) => {
+        e.preventDefault();
+        activateProfileTab(2);
+        document.documentElement.style.setProperty('--font-scale', '1.15');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      renderWizard();
+    })();
+  </script>
+</body>
+</html>
